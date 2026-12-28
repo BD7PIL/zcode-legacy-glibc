@@ -9,14 +9,17 @@
 
 FROM centos:7 AS builder
 
-# CentOS 7 is EOL - point yum at the vault and write the SCLo repo by hand (centos-release-scl
-# would try to refresh dead mirrorlists).
-RUN sed -i 's|^mirrorlist=|#mirrorlist=|g; s|^#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g' /etc/yum.repos.d/CentOS-*.repo \
+# CentOS 7 is EOL - point yum at the vault (HTTPS, signature-checked) and write the SCLo repo
+# by hand (centos-release-scl would try to refresh dead mirrorlists). The SCLo repo imports the
+# vault-hosted GPG key: package integrity is enforced end to end, since everything this image
+# builds ships as the release's binaries.
+RUN sed -i 's|^mirrorlist=|#mirrorlist=|g; s|^#baseurl=http://mirror.centos.org|baseurl=https://vault.centos.org|g' /etc/yum.repos.d/CentOS-*.repo \
  && printf '%s\n' \
       '[centos-sclo-rh]' \
       'name=CentOS-7 - SCLo rh' \
-      'baseurl=http://vault.centos.org/7.9.2009/sclo/x86_64/rh/' \
-      'gpgcheck=0' \
+      'baseurl=https://vault.centos.org/7.9.2009/sclo/x86_64/rh/' \
+      'gpgcheck=1' \
+      'gpgkey=https://vault.centos.org/7.9.2009/sclo/x86_64/rh/RPM-GPG-KEY-CentOS-SCLo-rh' \
       'enabled=1' \
       > /etc/yum.repos.d/CentOS-SCLo.repo \
  && yum install -y \

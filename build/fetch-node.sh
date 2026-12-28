@@ -23,11 +23,11 @@ cd "$DEPS_DIR"
 
 if [ ! -f "$ARCHIVE" ]; then
   log "downloading $BASE_URL/$ARCHIVE"
-  curl -fsSL -o "$ARCHIVE" "$BASE_URL/$ARCHIVE" || die "download failed: $ARCHIVE"
+  curl -fsSL --max-time 600 --retry 2 -o "$ARCHIVE" "$BASE_URL/$ARCHIVE" || die "download failed: $ARCHIVE"
 fi
 
 log "verifying sha256 against $BASE_URL/SHASUMS256.txt"
-curl -fsSL -o SHASUMS256.txt "$BASE_URL/SHASUMS256.txt" || die "cannot fetch SHASUMS256.txt"
+curl -fsSL --max-time 60 --retry 2 -o SHASUMS256.txt "$BASE_URL/SHASUMS256.txt" || die "cannot fetch SHASUMS256.txt"
 expected="$(grep " ${ARCHIVE}\$" SHASUMS256.txt | awk '{print $1}')"
 [ -n "$expected" ] || die "no checksum published for $ARCHIVE"
 actual="$(sha256sum "$ARCHIVE" | awk '{print $1}')"

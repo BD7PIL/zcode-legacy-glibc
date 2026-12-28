@@ -21,7 +21,10 @@ fi
 
 log "fetching bfs $BFS_VERSION"
 mkdir -p "$WORK_DIR" && cd "$WORK_DIR"
-curl -fsSL -o bfs.tar.gz "https://codeload.github.com/tavianator/bfs/tar.gz/refs/tags/${BFS_VERSION}" || die "download failed"
+curl -fsSL --max-time 300 --retry 2 -o bfs.tar.gz "https://codeload.github.com/tavianator/bfs/tar.gz/refs/tags/${BFS_VERSION}" || die "download failed"
+# Upstream digest ledger: build/upstream-digests.md (recorded from the official
+# tag tarball; sha256 verified before anything is built from it).
+echo "23f72223733d08393e9a5309c6a38b175e32d9afa65b15517edc316bd02a1f4f  bfs.tar.gz" | sha256sum -c - || die "bfs tarball sha256 mismatch"
 tar xzf bfs.tar.gz
 cd "bfs-${BFS_VERSION}"
 
