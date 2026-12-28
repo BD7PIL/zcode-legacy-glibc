@@ -10,13 +10,16 @@
 FROM centos:7 AS builder
 
 # CentOS 7 is EOL - point yum at the vault (HTTPS, signature-checked) and
-# install the SCLo release RPMs from it: they carry the SCLo repo definitions
-# AND the SCLo GPG key, so the devtoolset packages install with signature
-# checking fully enabled (no gpgcheck=0 anywhere - audit M1).
+# install centos-release-scl-rh from it: it carries the sclo-rh repo
+# definition AND the SCLo rh GPG key, so the devtoolset packages install with
+# signature checking fully enabled (no gpgcheck=0 anywhere - audit M1).
+# centos-release-scl is deliberately NOT installed: it carries the sclo-sclo
+# repo whose baseurl is the dead pre-EOL mirror.centos.org form, and yum dies
+# refreshing it. Nothing in the build needs sclo-sclo - devtoolset-11 comes
+# entirely from sclo-rh.
 RUN sed -i 's|^mirrorlist=|#mirrorlist=|g; s|^#*baseurl=http://mirror.centos.org|baseurl=https://vault.centos.org|g' /etc/yum.repos.d/CentOS-*.repo \
- && yum install -y --disablerepo=centos-sclo* \
+ && yum install -y \
       https://vault.centos.org/7.9.2009/extras/x86_64/Packages/centos-release-scl-rh-2-3.el7.centos.noarch.rpm \
-      https://vault.centos.org/7.9.2009/extras/x86_64/Packages/centos-release-scl-2-3.el7.centos.noarch.rpm \
  && sed -i 's|^mirrorlist=|#mirrorlist=|g; s|^#*baseurl=http://mirror.centos.org|baseurl=https://vault.centos.org|g' /etc/yum.repos.d/CentOS-SCLo*.repo \
  && yum install -y \
       devtoolset-11-gcc devtoolset-11-gcc-c++ devtoolset-11-make \
