@@ -23,6 +23,9 @@ permissions:
 
 jobs:
   review:
+    # zizmor: ignore[unknown-ref] the reusable workflow lives in the fleet's
+    # shared repo (BD7PIL/.github) and is intentionally tracked at @main — a
+    # fleet-level pinning decision, recorded in the security audit.
     uses: BD7PIL/.github/.github/workflows/pr-review.yml@main
     with:
       config_path: .github/review-bot.yml

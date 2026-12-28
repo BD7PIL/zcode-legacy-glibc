@@ -5,7 +5,7 @@ This file records what was checked, on which version, and how to re-check it.
 
 Test environment:
 
-- Host: VMware VM `V93000VM`, RHEL 7.9 (Maipo), kernel `3.10.0-1160.el7.x86_64`, glibc **2.17**,
+- Host: VMware VM `legacy-vm`, RHEL 7.9 (Maipo), kernel `3.10.0-1160.el7.x86_64`, glibc **2.17**,
   libstdc++ ceiling **GLIBCXX_3.4.19**
 - ZCode desktop **3.14.3** (`@zcode/desktop`, vendor z.ai / Zhipu), remote platform `linux-x64`
 - Remote runtime root: `~/.zcode/server`
@@ -187,7 +187,7 @@ from `resources/app.asar` of desktop 3.16.3 and re-verified by a real deploy on 
 | `tools/ugrep/ugrep` (7.8.4) | GLIBC_2.28 | kit ugrep 7.8.4 — **same upstream version** |
 | `tools/ripgrep/rg` (14.1.1) | statically linked | official build works as-is |
 
-### 8.4 Deploy recipe that was verified end-to-end (2026-10-24, host 192.168.26.101)
+### 8.4 Deploy recipe that was verified end-to-end (2026-10-24, host 198.51.100.10 (synthetic address; the verified host was on a private LAN))
 
 1. `mv ~/.zcode/server ~/.zcode/server.old-3.14-legacy` (instant rollback).
 2. Extract the official 3.16.3 archive, swap the kit node into the staged tree, run

@@ -37,8 +37,10 @@ PCRE2_PREFIX="$DEPS_DIR/pcre2-$PCRE2_VERSION"
 if [ ! -f "$PCRE2_PREFIX/lib/libpcre2-8.a" ]; then
   log "building PCRE2 $PCRE2_VERSION (static) into $PCRE2_PREFIX"
   mkdir -p "$WORK_DIR" && cd "$WORK_DIR"
-  curl -fsSL -o "pcre2-$PCRE2_VERSION.tar.gz" \
+  curl -fsSL --max-time 300 --retry 2 -o "pcre2-$PCRE2_VERSION.tar.gz" \
     "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-$PCRE2_VERSION/pcre2-$PCRE2_VERSION.tar.gz" || die "PCRE2 download failed"
+  # Upstream digest ledger: build/upstream-digests.md.
+  echo "86b9cb0aa3bcb7994faa88018292bc704cdbb708e785f7c74352ff6ea7d3175b  pcre2-$PCRE2_VERSION.tar.gz" | sha256sum -c - || die "PCRE2 tarball sha256 mismatch"
   tar xzf "pcre2-$PCRE2_VERSION.tar.gz"
   cd "pcre2-$PCRE2_VERSION"
   ./configure --prefix="$PCRE2_PREFIX" --disable-shared --enable-static \
@@ -51,7 +53,9 @@ log "PCRE2: $PCRE2_PREFIX"
 
 log "building ugrep $UGREP_VERSION"
 mkdir -p "$WORK_DIR" && cd "$WORK_DIR"
-curl -fsSL -o ugrep.tar.gz "https://github.com/Genivia/ugrep/archive/refs/tags/v${UGREP_VERSION}.tar.gz" || die "ugrep download failed"
+curl -fsSL --max-time 300 --retry 2 -o ugrep.tar.gz "https://github.com/Genivia/ugrep/archive/refs/tags/v${UGREP_VERSION}.tar.gz" || die "ugrep download failed"
+# Upstream digest ledger: build/upstream-digests.md.
+echo "b16b3503e80890c78a5c845f8c141f239f3904359f1e41900ca566c86e120172  ugrep.tar.gz" | sha256sum -c - || die "ugrep tarball sha256 mismatch"
 tar xzf ugrep.tar.gz
 cd "ugrep-${UGREP_VERSION}"
 
