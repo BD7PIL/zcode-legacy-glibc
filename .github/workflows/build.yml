@@ -11,6 +11,10 @@ name: Build legacy runtime bundle
 # remote. 2026-11-11 (3.18.0) and 2026-11-13 (3.18.2) both landed within two days. A run with
 # nothing new is ~90 CDN probes and exits in 1-2 minutes.
 
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 on:
   schedule:
     - cron: '23 * * * *' # hourly - probes ~90 CDN paths, then skips if nothing new
@@ -78,6 +82,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
         with:
           fetch-depth: 0 # discovery derives the baseline from release tags
+          persist-credentials: false
 
       - id: versions
         name: Detect newest source-server release
@@ -95,6 +100,7 @@ jobs:
           IN_PCRE2: ${{ inputs.pcre2_version }}
         run: |
           semver_ok() { case "$1" in ''|*[!0-9.]*|*..*|.*|*.) return 1 ;; esac; }
+          # shellcheck disable=SC2153,SC2129
           if [ -n "$IN_ZCODE" ]; then
             ZCODE="$IN_ZCODE"
             NODE="$IN_NODE"
@@ -161,6 +167,8 @@ jobs:
       contents: write # release publish
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          persist-credentials: false
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
