@@ -39,6 +39,7 @@ jobs:
         # shellcheck disable=SC2046
         run: |
           git ls-files '*.sh' | while read -r f; do echo "shellcheck $f"; done
+          # shellcheck disable=SC2046
           shellcheck --severity=error $(git ls-files '*.sh')
 
   actionlint:

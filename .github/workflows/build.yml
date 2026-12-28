@@ -131,6 +131,7 @@ jobs:
           for v in "$ZCODE" "$NODE" "$PTY" "$KOFFI" "$BFS" "$UGREP" "$PCRE2"; do
             semver_ok "$v" || { echo "refusing non-semver version: $v"; exit 1; }
           done
+          # shellcheck disable=SC2129
           echo "zcode=$ZCODE"      >> "$GITHUB_OUTPUT"
           echo "node=$NODE"        >> "$GITHUB_OUTPUT"
           echo "node_pty=$PTY"     >> "$GITHUB_OUTPUT"
