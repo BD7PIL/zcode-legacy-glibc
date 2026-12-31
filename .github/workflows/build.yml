@@ -99,7 +99,17 @@ jobs:
           IN_UGREP: ${{ inputs.ugrep_version }}
           IN_PCRE2: ${{ inputs.pcre2_version }}
         run: |
-          semver_ok() { case "$1" in ''|*[!0-9.]*|*..*|.*|*.) return 1 ;; esac; }
+          # Strict semver with an optional prerelease/build suffix. Upstream
+          # pairs prereleases into REAL desktop releases (4.2.4 ships
+          # node-pty 1.2.0-beta.10), and this kit must bundle exactly the
+          # components the desktop bundles - refusing the suffix stranded the
+          # fleet on the last fully-stable release while the desktop moved on.
+          # The charset is still locked to [0-9A-Za-z.-] with digit-led
+          # segments, so a discovered string still cannot carry shell
+          # metacharacters into the build, the outputs or the release notes.
+          # One to three digit segments: the PCRE2 default (10.44) is
+          # two-segment and must keep passing.
+          semver_ok() { printf '%s' "$1" | grep -Eq '^[0-9]+(\.[0-9]+){0,2}([-+][0-9A-Za-z.-]+)?$'; }
           # shellcheck disable=SC2153,SC2129
           if [ -n "$IN_ZCODE" ]; then
             ZCODE="$IN_ZCODE"
